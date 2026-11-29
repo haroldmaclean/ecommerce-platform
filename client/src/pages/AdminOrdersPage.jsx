@@ -77,10 +77,12 @@ function AdminOrdersPage() {
   }
 
   return (
-    <main className='page-container'>
-      <h2>Admin - Order Management</h2>
+    <main className='page-container admin-orders-page'>
+      <h2 className='admin-orders-page__title'>Admin - Order Management</h2>
 
-      <p>Total orders: {orders.length}</p>
+      <p className='admin-orders-page__summary'>
+        Total orders: {orders.length}
+      </p>
 
       {actionError && <p role='alert'>{actionError}</p>}
 
@@ -88,33 +90,52 @@ function AdminOrdersPage() {
         <p>No orders found.</p>
       ) : (
         orders.map((order) => (
-          <article key={order._id}>
-            <h3>Order #{order._id}</h3>
+          <article className='admin-order-card' key={order._id}>
+            <div className='admin-order-card__header'>
+              <h3>Order #{order._id}</h3>
+              <p>{new Date(order.createdAt).toLocaleDateString()}</p>
+            </div>
 
-            <p>Customer: {order.user?.name || 'Unknown customer'}</p>
+            <div className='admin-order-card__customer'>
+              <p>Customer: {order.user?.name || 'Unknown customer'}</p>
+              <p>Email: {order.user?.email || 'Unavailable'}</p>
+            </div>
 
-            <p>Email: {order.user?.email || 'Unavailable'}</p>
+            <div className='admin-order-card__items'>
+              <h4>Items</h4>
 
-            <p>Date: {new Date(order.createdAt).toLocaleDateString()}</p>
-
-            <h4>Items</h4>
-
-            <ul>
-              {order.items.map((item, index) => (
-                <li key={`${item.product}-${index}`}>
-                  {item.name} - R{item.price.toFixed(2)} x {item.quantity}
-                </li>
-              ))}
-            </ul>
-
-            <p>Total: R{order.totalAmount.toFixed(2)}</p>
-
-            <p>Status: {order.status}</p>
-
-            <p>Reservation: {order.reservationStatus}</p>
-
+              <ul>
+                {order.items.map((item, index) => (
+                  <li key={`${item.product}-${index}`}>
+                    {item.name} - R{item.price.toFixed(2)} x {item.quantity}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className='admin-order-card__footer'>
+              <p className='admin-order-card__total'>
+                Total: R{order.totalAmount.toFixed(2)}
+              </p>
+              <p>
+                Status:{' '}
+                <span
+                  className={`admin-order-status admin-order-status--${order.status}`}
+                >
+                  {order.status}
+                </span>
+              </p>
+              <p>
+                Reservation:{' '}
+                <span
+                  className={`admin-order-status admin-order-status--${order.reservationStatus}`}
+                >
+                  {order.reservationStatus}
+                </span>
+              </p>{' '}
+            </div>
             {nextStatus[order.status] && (
               <button
+                className={`admin-order-card__button admin-order-card__button--${nextStatus[order.status]}`}
                 onClick={() =>
                   handleStatusUpdate(order._id, nextStatus[order.status])
                 }
