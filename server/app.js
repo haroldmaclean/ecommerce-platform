@@ -26,7 +26,7 @@ app.use(
     origin: [
       'http://localhost:5173',
       'http://localhost:3000',
-      'https://ecommerce-platform-umber-mu.vercel.app',
+      'https://haroldstore.vercel.app',
     ],
     credentials: true,
   }),
