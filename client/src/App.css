@@ -220,7 +220,7 @@
 }
 
 /* Intermediate desktop: preserve direct navigation */
-@media (min-width: 769px) and (max-width: 1100px) {
+@media (min-width: 769px) and (max-width: 1500px) {
   .navbar__top {
     flex-wrap: wrap;
     gap: var(--space-3);
