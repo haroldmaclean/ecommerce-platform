@@ -319,6 +319,7 @@
     gap: var(--space-1);
     max-height: calc(100vh - 150px);
     overflow-y: auto;
+    z-index: 3;
     overscroll-behavior: contain;
     padding: var(--space-3) var(--space-4);
     background: var(--color-surface);
