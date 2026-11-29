@@ -26,7 +26,7 @@ app.use(
     origin: [
       'http://localhost:5173',
       'http://localhost:3000',
-      // Add your Vercel frontend URL here later once deployed
+      'https://ecommerce-platform-umber-mu.vercel.app',
     ],
     credentials: true,
   }),
