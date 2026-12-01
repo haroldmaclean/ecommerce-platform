@@ -2,6 +2,8 @@ const {
   createUser,
   loginUser,
   updateUserRole,
+  getUserProfile,
+  updateUserProfile,
 } = require('../services/userService')
 const asyncHandler = require('../middlewares/asyncHandler')
 
@@ -30,11 +32,21 @@ const login = asyncHandler(async (req, res) => {
   })
 })
 
-// 👇 Step 10: Added profile controller for protected route testing
 const getProfile = asyncHandler(async (req, res) => {
+  const user = await getUserProfile(req.user.userId)
+
   res.json({
     success: true,
-    user: req.user,
+    user,
+  })
+})
+
+const updateProfile = asyncHandler(async (req, res) => {
+  const user = await updateUserProfile(req.user.userId, req.body)
+
+  res.json({
+    success: true,
+    user,
   })
 })
 
@@ -59,5 +71,6 @@ module.exports = {
   registerUser,
   login,
   getProfile,
-  changeUserRole, // 👈 Don't forget to export it here!
+  updateProfile,
+  changeUserRole,
 }

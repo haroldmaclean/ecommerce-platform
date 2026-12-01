@@ -2,6 +2,8 @@ const bcrypt = require('bcryptjs')
 
 const jwt = require('jsonwebtoken')
 
+const AppError = require('../utils/AppError')
+
 const User = require('../models/User')
 
 const createUser = async (userData) => {
@@ -79,8 +81,67 @@ const updateUserRole = async (userId, role) => {
   return user
 }
 
+const getUserProfile = async (userId) => {
+  const user = await User.findById(userId).select(
+    'name email role createdAt updatedAt',
+  )
+
+  if (!user) {
+    throw new AppError('User not found', 404)
+  }
+
+  return {
+    id: user._id.toString(),
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
+  }
+}
+
+const updateUserProfile = async (userId, profileData) => {
+  const user = await User.findById(userId)
+
+  if (!user) {
+    throw new AppError('User not found', 404)
+  }
+
+  if (profileData.name !== undefined) {
+    user.name = profileData.name.trim()
+  }
+
+  if (profileData.email !== undefined) {
+    const normalizedEmail = profileData.email.trim().toLowerCase()
+
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+      _id: { $ne: userId },
+    })
+
+    if (existingUser) {
+      throw new AppError('Email address is already in use', 409)
+    }
+
+    user.email = normalizedEmail
+  }
+
+  await user.save()
+
+  return {
+    id: user._id.toString(),
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
+  }
+}
+
 module.exports = {
   createUser,
   loginUser,
   updateUserRole,
+  getUserProfile,
+  updateUserProfile,
 }

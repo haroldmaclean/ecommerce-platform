@@ -15,6 +15,17 @@ const errorMiddleware = (err, req, res, next) => {
     })
   }
 
+  if (err.code === 11000) {
+    const isEmailConflict = err.keyPattern?.email
+
+    return res.status(409).json({
+      success: false,
+      message: isEmailConflict
+        ? 'Email address is already in use'
+        : 'A record with this value already exists',
+    })
+  }
+
   if (err.isOperational) {
     return res.status(err.statusCode).json({
       success: false,

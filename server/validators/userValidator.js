@@ -18,8 +18,15 @@ const updateUserRoleSchema = Joi.object({
   role: Joi.string().valid('customer', 'admin').required(),
 })
 
+const updateProfileSchema = Joi.object({
+  name: Joi.string().trim().min(2).max(80),
+
+  email: Joi.string().email().lowercase().trim(),
+}).min(1)
+
 module.exports = {
   registerUserSchema,
   loginUserSchema,
   updateUserRoleSchema,
+  updateProfileSchema,
 }

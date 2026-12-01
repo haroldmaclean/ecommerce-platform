@@ -5,6 +5,7 @@ const {
   registerUser,
   login,
   getProfile,
+  updateProfile,
   changeUserRole,
 } = require('../controllers/userController')
 
@@ -14,6 +15,7 @@ const {
   registerUserSchema,
   loginUserSchema,
   updateUserRoleSchema,
+  updateProfileSchema,
 } = require('../validators/userValidator')
 
 // 3. Import Auth & Authorization Middlewares
@@ -24,6 +26,13 @@ const router = express.Router()
 
 // Protected Route (Requires valid Bearer Token in Authorization Header)
 router.get('/profile', authenticate, getProfile)
+
+router.patch(
+  '/profile',
+  authenticate,
+  validate(updateProfileSchema),
+  updateProfile,
+)
 
 // Admin Protected Route: Change User Role
 router.patch(
