@@ -27,6 +27,8 @@ import CartPage from './pages/CartPage'
 import OrdersPage from './pages/OrdersPage'
 import OrderDetailsPage from './pages/OrderDetailsPage'
 
+import ProfilePage from './pages/ProfilePage'
+
 import AdminProductsPage from './pages/AdminProductsPage'
 import AdminOrdersPage from './pages/AdminOrdersPage'
 
@@ -177,6 +179,7 @@ function App() {
         <Route path='/logout' element={<LogoutPage />} />
 
         <Route element={<ProtectedRoute />}>
+          <Route path='/profile' element={<ProfilePage />} />
           <Route path='/checkout' element={<CheckoutPage />} />
           <Route path='/orders' element={<OrdersPage />} />
           <Route path='/orders/:orderId' element={<OrderDetailsPage />} />

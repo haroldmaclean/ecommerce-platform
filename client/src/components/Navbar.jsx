@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { getCategories } from '../api/categoryApi'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { Menu, X, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Menu, X, ChevronLeft, ChevronRight, UserRound } from 'lucide-react'
 
 function Navbar() {
   const token = useSelector((state) => state.auth.token)
@@ -209,6 +209,16 @@ function Navbar() {
             <>
               <li>
                 <NavLink
+                  to='/profile'
+                  className={({ isActive }) => (isActive ? 'active' : '')}
+                  onClick={closeMenu}
+                >
+                  <UserRound size={17} />
+                  My Account
+                </NavLink>
+              </li>{' '}
+              <li>
+                <NavLink
                   to='/checkout'
                   className={({ isActive }) => (isActive ? 'active' : '')}
                   onClick={closeMenu}
@@ -216,7 +226,6 @@ function Navbar() {
                   Checkout
                 </NavLink>
               </li>
-
               <li>
                 <NavLink
                   to='/orders'

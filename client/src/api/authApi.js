@@ -50,6 +50,25 @@ export async function getProfile(token) {
   return data
 }
 
+export async function updateProfile(token, profileData) {
+  const response = await fetch(`${API_URL}/profile`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(profileData),
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Failed to update profile')
+  }
+
+  return data
+}
+
 export function getStoredToken() {
   return localStorage.getItem('token')
 }
