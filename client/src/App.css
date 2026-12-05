@@ -22,11 +22,20 @@
 }
 
 .navbar__brand {
+  display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #ffffff;
+  padding: 4px 8px;
+  background: #ffffff;
+  border-radius: var(--radius-md);
 }
+
+.navbar__brand-logo {
+  display: block;
+  width: 155px;
+  height: auto;
+}
+
 .navbar__search {
   display: flex;
   align-items: center;
@@ -269,6 +278,10 @@
   .navbar__brand {
     order: 1;
     margin-right: auto;
+  }
+
+  .navbar__brand-logo {
+    width: 140px;
   }
 
   .navbar__toggle {

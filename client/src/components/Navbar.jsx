@@ -106,35 +106,12 @@ function Navbar() {
   return (
     <nav className='navbar'>
       <div className='navbar__top'>
-        <NavLink
-          to='/'
-          onClick={closeMenu}
-          className='navbar__brand'
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            textDecoration: 'none',
-          }}
-        >
-          <svg
-            xmlns='http://www.w3.org/2000/svg'
-            viewBox='0 0 64 64'
-            width='28'
-            height='28'
-            aria-hidden='true'
-          >
-            <rect width='64' height='64' rx='14' fill='#2563eb' />
-            <path d='M16 24h32l-3 29H19l-3-29Z' fill='white' />
-            <path
-              d='M24 25v-6a8 8 0 0 1 16 0v6'
-              fill='none'
-              stroke='white'
-              strokeWidth='4'
-              strokeLinecap='round'
-            />
-          </svg>
-          <span>Our Store</span>
+        <NavLink to='/' onClick={closeMenu} className='navbar__brand'>
+          <img
+            src='/our-store-logo.png'
+            alt='Our Store'
+            className='navbar__brand-logo'
+          />
         </NavLink>
 
         <form className='navbar__search' onSubmit={handleSearch}>
