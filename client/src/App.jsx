@@ -31,6 +31,7 @@ import ProfilePage from './pages/ProfilePage'
 
 import AdminProductsPage from './pages/AdminProductsPage'
 import AdminOrdersPage from './pages/AdminOrdersPage'
+import AdminCategoriesPage from './pages/AdminCategoriesPage'
 
 import RegisterPage from './pages/RegisterPage'
 import LoginPage from './pages/LoginPage'
@@ -188,6 +189,7 @@ function App() {
           <Route element={<AdminRoute />}>
             <Route path='/admin/orders' element={<AdminOrdersPage />} />
             <Route path='/admin/products' element={<AdminProductsPage />} />
+            <Route path='/admin/categories' element={<AdminCategoriesPage />} />
           </Route>
         </Route>
       </Routes>

@@ -244,6 +244,16 @@ function Navbar() {
                   Admin Products
                 </NavLink>
               </li>
+
+              <li>
+                <NavLink
+                  to='/admin/categories'
+                  className={({ isActive }) => (isActive ? 'active' : '')}
+                  onClick={closeMenu}
+                >
+                  Admin Categories
+                </NavLink>
+              </li>
             </>
           )}
 
