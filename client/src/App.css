@@ -2155,22 +2155,32 @@ main h1 {
 }
 
 /* Mobile */
-
 @media (max-width: 600px) {
   .home-featured__carousel-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
     gap: var(--space-2);
   }
 
-  .home-featured__item {
-    flex-basis: 85%;
-  }
-
   .home-featured__control {
+    order: 1;
     width: 34px;
     height: 34px;
   }
-}
 
+  .home-featured__carousel {
+    order: 2;
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  .home-featured__item {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+}
 /* ========================================
    Admin Categories Page
 ======================================== */
