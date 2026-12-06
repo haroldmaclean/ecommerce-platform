@@ -7,15 +7,27 @@ const {
   addCategory,
   updateExistingCategory,
   deleteExistingCategory,
+  uploadCategoryImage,
 } = require('../controllers/categoryController')
 
 const authenticate = require('../middlewares/authMiddleware')
 const authorize = require('../middlewares/authorizationMiddleware')
 
 const validate = require('../middlewares/validationMiddleware')
+
+const upload = require('../middlewares/uploadMiddleware')
+
 const categorySchema = require('../validators/categoryValidator')
 
 router.get('/', getCategories)
+
+router.post(
+  '/upload-image',
+  authenticate,
+  authorize('admin'),
+  upload.single('image'),
+  uploadCategoryImage,
+)
 
 router.post(
   '/',

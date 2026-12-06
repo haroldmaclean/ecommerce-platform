@@ -5,6 +5,8 @@ const {
   deleteCategory,
 } = require('../services/categoryService')
 
+const { uploadImage } = require('../services/imageService')
+
 const asyncHandler = require('../middlewares/asyncHandler')
 
 const getCategories = asyncHandler(async (req, res) => {
@@ -35,9 +37,22 @@ const deleteExistingCategory = asyncHandler(async (req, res) => {
   res.json(deletedCategory)
 })
 
+const uploadCategoryImage = asyncHandler(async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ message: 'Please select an image' })
+  }
+
+  const result = await uploadImage(req.file.buffer, 'ecommerce-categories')
+
+  res.json({
+    imageUrl: result.secure_url,
+  })
+})
+
 module.exports = {
   getCategories,
   addCategory,
   updateExistingCategory,
   deleteExistingCategory,
+  uploadCategoryImage,
 }
