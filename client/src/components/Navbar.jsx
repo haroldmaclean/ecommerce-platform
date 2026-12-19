@@ -218,15 +218,6 @@ function Navbar() {
               </li>{' '}
               <li>
                 <NavLink
-                  to='/checkout'
-                  className={({ isActive }) => (isActive ? 'active' : '')}
-                  onClick={closeMenu}
-                >
-                  Checkout
-                </NavLink>
-              </li>
-              <li>
-                <NavLink
                   to='/orders'
                   className={({ isActive }) => (isActive ? 'active' : '')}
                   onClick={closeMenu}
