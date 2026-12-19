@@ -9,6 +9,7 @@ import {
   ChevronRight,
   UserRound,
   ShoppingCart,
+  Search,
 } from 'lucide-react'
 
 function Navbar() {
@@ -23,6 +24,8 @@ function Navbar() {
   const [selectedCategory, setSelectedCategory] = useState('')
   const [categories, setCategories] = useState([])
   const [menuOpen, setMenuOpen] = useState(false)
+
+  const [adminMenuOpen, setAdminMenuOpen] = useState(false)
 
   const departmentsRef = useRef(null)
 
@@ -54,19 +57,25 @@ function Navbar() {
     if (!element) return
 
     function updateScrollState() {
+      const { scrollLeft, clientWidth, scrollWidth } = element
+
       setDepartmentScroll({
-        left: element.scrollLeft > 1,
-        right:
-          element.scrollLeft + element.clientWidth < element.scrollWidth - 1,
+        left: scrollLeft > 1,
+        right: scrollLeft + clientWidth < scrollWidth - 1,
       })
     }
 
     updateScrollState()
 
+    const resizeObserver = new ResizeObserver(updateScrollState)
+
+    resizeObserver.observe(element)
+
     element.addEventListener('scroll', updateScrollState)
     window.addEventListener('resize', updateScrollState)
 
     return () => {
+      resizeObserver.disconnect()
       element.removeEventListener('scroll', updateScrollState)
       window.removeEventListener('resize', updateScrollState)
     }
@@ -81,6 +90,7 @@ function Navbar() {
 
   function closeMenu() {
     setMenuOpen(false)
+    setAdminMenuOpen(false)
   }
 
   function handleSearch(event) {
@@ -129,13 +139,17 @@ function Navbar() {
             ))}
           </select>
 
-          <input
-            type='search'
-            placeholder='Search products...'
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            aria-label='Search products'
-          />
+          <div className='navbar__search-input'>
+            <Search size={18} aria-hidden='true' />
+
+            <input
+              type='search'
+              placeholder='Search products...'
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              aria-label='Search products'
+            />
+          </div>
 
           <button type='submit' aria-label='Submit search'>
             Search
@@ -224,37 +238,46 @@ function Navbar() {
           )}
 
           {user?.role === 'admin' && (
-            <>
-              <li>
-                <NavLink
-                  to='/admin/orders'
-                  className={({ isActive }) => (isActive ? 'active' : '')}
-                  onClick={closeMenu}
-                >
-                  Admin Orders
-                </NavLink>
-              </li>
+            <li className='navbar__admin-menu'>
+              <button
+                type='button'
+                className='navbar__admin-toggle'
+                aria-expanded={adminMenuOpen}
+                aria-controls='navbar-admin-links'
+                onClick={() => setAdminMenuOpen((previous) => !previous)}
+              >
+                Admin
+                <ChevronRight
+                  size={16}
+                  className={adminMenuOpen ? 'navbar__admin-chevron--open' : ''}
+                />
+              </button>
 
-              <li>
-                <NavLink
-                  to='/admin/products'
-                  className={({ isActive }) => (isActive ? 'active' : '')}
-                  onClick={closeMenu}
-                >
-                  Admin Products
-                </NavLink>
-              </li>
+              <ul
+                id='navbar-admin-links'
+                className={`navbar__admin-links ${
+                  adminMenuOpen ? 'navbar__admin-links--open' : ''
+                }`}
+              >
+                <li>
+                  <NavLink to='/admin/orders' onClick={closeMenu}>
+                    Admin Orders
+                  </NavLink>
+                </li>
 
-              <li>
-                <NavLink
-                  to='/admin/categories'
-                  className={({ isActive }) => (isActive ? 'active' : '')}
-                  onClick={closeMenu}
-                >
-                  Admin Categories
-                </NavLink>
-              </li>
-            </>
+                <li>
+                  <NavLink to='/admin/products' onClick={closeMenu}>
+                    Admin Products
+                  </NavLink>
+                </li>
+
+                <li>
+                  <NavLink to='/admin/categories' onClick={closeMenu}>
+                    Admin Categories
+                  </NavLink>
+                </li>
+              </ul>
+            </li>
           )}
 
           {!token ? (
@@ -294,16 +317,19 @@ function Navbar() {
       </div>
 
       <div className='navbar__departments-wrapper'>
-        {departmentScroll.left && (
-          <button
-            type='button'
-            className='navbar__departments-arrow navbar__departments-arrow--left'
-            aria-label='Scroll to previous departments'
-            onClick={() => scrollDepartments(-1)}
-          >
-            <ChevronLeft size={22} />
-          </button>
-        )}
+        <button
+          type='button'
+          className={`navbar__departments-arrow navbar__departments-arrow--left ${
+            departmentScroll.left ? '' : 'is-hidden'
+          }`}
+          aria-label='Scroll to previous departments'
+          aria-hidden={!departmentScroll.left}
+          tabIndex={departmentScroll.left ? 0 : -1}
+          disabled={!departmentScroll.left}
+          onClick={() => scrollDepartments(-1)}
+        >
+          <ChevronLeft size={22} />
+        </button>
 
         <div
           className='navbar__departments'
@@ -341,16 +367,19 @@ function Navbar() {
           ))}
         </div>
 
-        {departmentScroll.right && (
-          <button
-            type='button'
-            className='navbar__departments-arrow navbar__departments-arrow--right'
-            aria-label='Scroll to more departments'
-            onClick={() => scrollDepartments(1)}
-          >
-            <ChevronRight size={22} />
-          </button>
-        )}
+        <button
+          type='button'
+          className={`navbar__departments-arrow navbar__departments-arrow--right ${
+            departmentScroll.right ? '' : 'is-hidden'
+          }`}
+          aria-label='Scroll to more departments'
+          aria-hidden={!departmentScroll.right}
+          tabIndex={departmentScroll.right ? 0 : -1}
+          disabled={!departmentScroll.right}
+          onClick={() => scrollDepartments(1)}
+        >
+          <ChevronRight size={22} />
+        </button>
       </div>
     </nav>
   )
