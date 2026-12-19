@@ -33,8 +33,6 @@ function PaymentForm({ onPaymentSucceeded }) {
       }
 
       if (result.paymentIntent?.status === 'succeeded') {
-        setMessage('Payment submitted successfully. Confirming your order...')
-
         onPaymentSucceeded()
       } else {
         setMessage(

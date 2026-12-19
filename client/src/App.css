@@ -1337,6 +1337,19 @@ main h1 {
   cursor: not-allowed;
 }
 
+.checkout-confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.checkout-confirmation-actions .checkout-action {
+  display: block;
+  flex: 1 1 180px;
+  text-align: center;
+  text-decoration: none;
+}
+
 .checkout-message {
   margin-top: var(--space-4);
   padding: var(--space-3);

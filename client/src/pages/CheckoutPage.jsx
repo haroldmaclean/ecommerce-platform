@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { Link } from 'react-router-dom'
 
 import { createOrder, getOrderById } from '../api/orderApi'
 import { createPayment, getPaymentByOrderId } from '../api/paymentApi'
@@ -9,8 +10,15 @@ import { Elements } from '@stripe/react-stripe-js'
 import { stripePromise } from '../config/stripe'
 import PaymentForm from '../components/PaymentForm'
 
+import { clearCart as clearServerCart } from '../api/cartApi'
+import { clearCart as clearCartAction } from '../features/cart/cartSlice'
+
 function CheckoutPage() {
   const token = useSelector((state) => state.auth.token)
+
+  const dispatch = useDispatch()
+
+  const [orderConfirmed, setOrderConfirmed] = useState(false)
 
   const [order, setOrder] = useState(null)
   const [payment, setPayment] = useState(null)
@@ -91,7 +99,25 @@ function CheckoutPage() {
           latestPayment.status === 'succeeded' &&
           latestPayment.refundStatus === 'not_required'
         ) {
+          setOrderConfirmed(true)
+
           setVerificationMessage('Payment successful! Your order is confirmed.')
+
+          try {
+            await clearServerCart(token)
+
+            dispatch(clearCartAction())
+          } catch (cartError) {
+            console.error(
+              'Failed to clear cart after order confirmation:',
+              cartError,
+            )
+
+            setError(
+              'Your order is confirmed, but we could not clear your cart. Please refresh your cart or contact support.',
+            )
+          }
+
           return
         }
 
@@ -170,6 +196,26 @@ function CheckoutPage() {
         </p>
       )}
 
+      {orderConfirmed && order && (
+        <section className='checkout-card checkout-card--confirmation'>
+          <h2>What would you like to do next?</h2>
+
+          <div className='checkout-confirmation-actions'>
+            <Link to={`/orders/${order._id}`} className='checkout-action'>
+              View Order
+            </Link>
+
+            <Link to='/orders' className='checkout-action'>
+              My Orders
+            </Link>
+
+            <Link to='/products' className='checkout-action'>
+              Continue Shopping
+            </Link>
+          </div>
+        </section>
+      )}
+
       {!payment && (
         <button
           className='checkout-action'
@@ -185,7 +231,7 @@ function CheckoutPage() {
         </button>
       )}
 
-      {clientSecret && (
+      {clientSecret && !orderConfirmed && (
         <div className='checkout-payment-form'>
           <Elements
             stripe={stripePromise}
