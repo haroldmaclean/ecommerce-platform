@@ -373,6 +373,14 @@ After login:
 
 The workflow is implemented in `authWorkflow.js`.
 
+### Cart clearing after successful checkout
+
+The authenticated server-side cart is cleared only after the backend confirms successful payment and order finalization.
+
+After the server cart is cleared successfully, the frontend Redux cart is also cleared.
+
+This keeps the server cart and frontend cart synchronized. If server cart clearing fails, the application does not clear the Redux cart.
+
 ## 9. Order and Reservation Lifecycle
 
 The checkout system uses inventory reservations to prevent overselling.
@@ -438,8 +446,12 @@ Stripe is used for payment processing.
 ### Frontend
 
 - Stripe is initialized in `client/src/config/stripe.js`.
-- `PaymentForm.jsx` confirms an existing PaymentIntent.
-- `CheckoutPage.jsx` coordinates order creation and payment verification.
+- `PaymentForm.jsx` confirms an existing PaymentIntent and reports successful payment to the checkout page.
+- `CheckoutPage.jsx` coordinates order creation and backend payment verification.
+- The checkout page waits for backend confirmation of the order and payment before treating checkout as complete.
+- After successful verification, the server-side cart is cleared, followed by the frontend Redux cart.
+- The Stripe payment form is hidden after order confirmation.
+- The confirmation section provides links to view the confirmed order, view all orders and continue shopping.
 
 ### Backend
 
@@ -753,53 +765,77 @@ Never paste real secrets into project documentation or commit them to Git.
 
 ## 18. Current Verification Results
 
-Verified on 14 December 2026:
+Verified on 19 December 2026:
 
-| Check                     | Result                                      |
-| ------------------------- | ------------------------------------------- |
-| Development server        | Successful                                  |
-| Production build          | Successful                                  |
-| ESLint                    | Successful, no reported warnings or errors  |
-| Vite production preview   | Successful                                  |
-| Render API connectivity   | Successful after CORS deployment            |
-| Products in preview       | Loading                                     |
-| Product images in preview | Loading                                     |
-| Categories in preview     | Previously confirmed loading after CORS fix |
+| Check                                  | Result                                                |
+| -------------------------------------- | ----------------------------------------------------- |
+| Development server                     | Successful                                            |
+| Production build                       | Successful                                            |
+| ESLint                                 | Previously successful, no reported warnings or errors |
+| Vite production preview                | Previously successful                                 |
+| Render API connectivity                | Successful after CORS deployment                      |
+| Products in preview                    | Previously confirmed loading                          |
+| Product images in preview              | Previously confirmed loading                          |
+| Categories in preview                  | Previously confirmed loading after CORS fix           |
+| Checkout payment confirmation          | Successful                                            |
+| Backend order finalization             | Successful                                            |
+| Server-side cart clearing              | Successful                                            |
+| Frontend Redux cart clearing           | Successful                                            |
+| Cart persistence after browser refresh | Successful                                            |
+| Checkout confirmation actions          | Successful                                            |
 
 Latest successful frontend build:
 
 - 2,182 modules transformed.
-- CSS: 38.77 kB.
-- JavaScript: 328.54 kB.
+- CSS: 41.70 kB.
+- JavaScript: 330.03 kB.
 - Build completed successfully.
+
+Latest checkout verification:
+
+- Order status: `confirmed`.
+- Reservation status: `finalized`.
+- Payment status: `succeeded`.
+- Refund status: `not_required`.
+- Stripe PaymentElement and Pay Now button disappear after confirmation.
+- A single successful-order confirmation message is displayed.
+- The navbar cart count changes to zero.
+- The confirmation section provides View Order, My Orders and Continue Shopping links.
+- After refreshing the browser, the authenticated cart remains empty.
 
 ## 19. Current Git Checkpoint
 
 Latest commit:
 
 ```text
-ee142c7 Allow production preview origin in CORS
+24618b1 Improve checkout order confirmation flow
 ```
 
-Successfully pushed to:
+Branch: `main`
 
-`origin/main`
+Remote: `origin/main`
 
-The backend CORS change has been deployed to Render.
+The latest checkout implementation was successfully pushed to GitHub.
 
-### Remaining uncommitted frontend work
+The working tree was verified clean after the commit:
 
 ```text
- M client/src/App.css
- M client/src/pages/HomePage.jsx
-?? client/public/images/
+## main...origin/main
 ```
 
-These changes represent unfinished homepage styling and image work.
+### Current uncommitted documentation work
 
-**Important:** Preserve these changes. Do not discard, stage or commit them without reviewing the actual diff and agreeing on the next step.
+The only outstanding local change is:
 
-The current Git working tree was last verified to contain only these three outstanding paths.
+```text
+ M PROJECT_OVERVIEW.md
+```
+
+This documentation update records the latest checkout implementation, verification results and Git checkpoint.
+
+The documentation changes have not yet been committed or pushed.
+
+**Important:** Preserve these documentation changes. Review the diff and verify the document before staging or committing.
 
 ## 20. Development Guidelines
 
