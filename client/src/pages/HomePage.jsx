@@ -237,7 +237,7 @@ function HomePage() {
         </div>
 
         <div className='home-hero__visual' aria-hidden='true'>
-          {/* Our custom shopping illustration will go here */}
+          <img src='/images/our-store-hero.jpg' alt='' />
         </div>
       </section>
 
