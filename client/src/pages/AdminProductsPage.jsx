@@ -37,6 +37,26 @@ function AdminProductsPage() {
   const [successMessage, setSuccessMessage] = useState('')
 
   useEffect(() => {
+    if (!successMessage) return
+
+    const timer = setTimeout(() => {
+      setSuccessMessage('')
+    }, 3000)
+
+    return () => clearTimeout(timer)
+  }, [successMessage])
+
+  useEffect(() => {
+    if (!formError) return
+
+    const timer = setTimeout(() => {
+      setFormError('')
+    }, 5000)
+
+    return () => clearTimeout(timer)
+  }, [formError])
+
+  useEffect(() => {
     let ignore = false
 
     async function fetchData() {

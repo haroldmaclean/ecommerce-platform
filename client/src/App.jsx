@@ -59,9 +59,25 @@ function App() {
   const [guestCartPersistenceEnabled, setGuestCartPersistenceEnabled] =
     useState(false)
 
+  const [notification, setNotification] = useState(null)
+
   const dispatch = useDispatch()
 
   const reduxCart = useSelector((state) => state.cart.items)
+
+  function showNotification(type, message) {
+    setNotification({ type, message })
+  }
+
+  useEffect(() => {
+    if (!notification) return
+
+    const timer = setTimeout(() => {
+      setNotification(null)
+    }, 5000)
+
+    return () => clearTimeout(timer)
+  }, [notification])
 
   function retryCartHydration() {
     setCartRetryCount((count) => count + 1)
@@ -160,6 +176,14 @@ function App() {
   return (
     <>
       <Navbar />
+      {notification && (
+        <div
+          className={`app-notification app-notification--${notification.type}`}
+          role={notification.type === 'error' ? 'alert' : 'status'}
+        >
+          {notification.message}
+        </div>
+      )}
 
       <Routes>
         <Route path='/' element={<HomePage />} />
@@ -175,7 +199,10 @@ function App() {
 
         <Route path='/register' element={<RegisterPage />} />
 
-        <Route path='/login' element={<LoginPage setToken={setToken} />} />
+        <Route
+          path='/login'
+          element={<LoginPage showNotification={showNotification} />}
+        />
 
         <Route path='/logout' element={<LogoutPage />} />
 

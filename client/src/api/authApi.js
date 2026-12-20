@@ -10,7 +10,9 @@ export async function loginUser(email, password) {
   const data = await response.json()
 
   if (!response.ok) {
-    throw new Error(data.message || 'Login failed')
+    const error = new Error(data.message || 'Login failed')
+    error.status = response.status
+    throw error
   }
 
   return data
@@ -44,7 +46,9 @@ export async function getProfile(token) {
   const data = await response.json()
 
   if (!response.ok) {
-    throw new Error(data.message || 'Failed to get profile')
+    const error = new Error(data.message || 'Failed to get profile')
+    error.status = response.status
+    throw error
   }
 
   return data

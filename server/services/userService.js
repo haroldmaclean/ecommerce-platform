@@ -36,13 +36,13 @@ const loginUser = async (email, password) => {
   const user = await User.findOne({ email })
 
   if (!user) {
-    throw new Error('Invalid email or password')
+    throw new AppError('Invalid email or password', 401)
   }
 
   const passwordMatches = await bcrypt.compare(password, user.password)
 
   if (!passwordMatches) {
-    throw new Error('Invalid email or password')
+    throw new AppError('Invalid email or password', 401)
   }
 
   const token = jwt.sign(
