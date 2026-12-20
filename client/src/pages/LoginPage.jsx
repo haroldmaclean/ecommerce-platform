@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
 
@@ -19,8 +19,6 @@ function LoginPage({ showNotification }) {
   const [showPassword, setShowPassword] = useState(false)
 
   const [isLoading, setIsLoading] = useState(false)
-  const [errorMessage, setErrorMessage] = useState('')
-  const [warningMessage, setWarningMessage] = useState('')
 
   const cart = useSelector((state) => state.cart.items)
 
@@ -39,33 +37,12 @@ function LoginPage({ showNotification }) {
 
   const dispatch = useDispatch()
 
-  useEffect(() => {
-    if (!errorMessage) return
-
-    const timer = setTimeout(() => {
-      setErrorMessage('')
-    }, 5000)
-
-    return () => clearTimeout(timer)
-  }, [errorMessage])
-
-  useEffect(() => {
-    if (!warningMessage) return
-
-    const timer = setTimeout(() => {
-      setWarningMessage('')
-    }, 5000)
-
-    return () => clearTimeout(timer)
-  }, [warningMessage])
-
   async function handleSubmit(event) {
     event.preventDefault()
 
     if (isLoading) return
 
     setIsLoading(true)
-    setErrorMessage('')
 
     try {
       const anonymousCart = [...cart]
@@ -98,7 +75,8 @@ function LoginPage({ showNotification }) {
           localStorage.removeItem('token')
           dispatch(clearToken())
 
-          setErrorMessage(
+          showNotification(
+            'error',
             'Your session could not be verified. Please sign in again.',
           )
           return
@@ -119,7 +97,11 @@ function LoginPage({ showNotification }) {
       navigate(from, { replace: true })
     } catch (error) {
       console.error('Login failed:', error)
-      setErrorMessage(error.message || 'Unable to sign in. Please try again.')
+
+      showNotification(
+        'error',
+        error.message || 'Unable to sign in. Please try again.',
+      )
     } finally {
       setIsLoading(false)
     }
@@ -133,24 +115,6 @@ function LoginPage({ showNotification }) {
         </p>
 
         <form className='auth-form' onSubmit={handleSubmit}>
-          {errorMessage && (
-            <p
-              className='auth-form__feedback auth-form__feedback--error'
-              role='alert'
-            >
-              {errorMessage}
-            </p>
-          )}
-
-          {warningMessage && (
-            <p
-              className='auth-form__feedback auth-form__feedback--warning'
-              role='status'
-            >
-              {warningMessage}
-            </p>
-          )}
-
           <div className='auth-form__field'>
             <label htmlFor='login-email'>Email</label>
             <input

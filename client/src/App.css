@@ -1724,6 +1724,69 @@ main h1 {
   background: var(--color-primary-hover);
 }
 
+/* ========================================
+   App Notifications - Toast Messages
+======================================== */
+
+.app-notification {
+  position: fixed;
+  top: 7rem;
+  right: var(--space-5);
+  z-index: 2000;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-left: 5px solid;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  font-weight: 700;
+  line-height: 1.5;
+  animation: toast-enter 0.25s ease-out;
+}
+
+.app-notification--success {
+  color: var(--color-success);
+  border-left-color: var(--color-success);
+}
+
+.app-notification--error {
+  color: var(--color-danger);
+  border-left-color: var(--color-danger);
+}
+
+.app-notification--warning {
+  color: var(--color-warning);
+  border-left-color: var(--color-warning);
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .app-notification {
+    top: 6rem;
+    right: var(--space-3);
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-notification {
+    animation: none;
+  }
+}
+
 @media (max-width: 600px) {
   .auth-card {
     padding: var(--space-4);
