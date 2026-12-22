@@ -4,6 +4,8 @@ const {
   updateUserRole,
   getUserProfile,
   updateUserProfile,
+  requestPasswordReset,
+  resetPassword,
 } = require('../services/userService')
 const asyncHandler = require('../middlewares/asyncHandler')
 
@@ -67,10 +69,35 @@ const changeUserRole = asyncHandler(async (req, res) => {
   })
 })
 
+const forgotPassword = asyncHandler(async (req, res) => {
+  const { email } = req.body
+
+  await requestPasswordReset(email)
+
+  res.json({
+    success: true,
+    message:
+      'If an account with that email exists, you will receive a password reset link shortly.',
+  })
+})
+
+const resetPasswordController = asyncHandler(async (req, res) => {
+  const { token, newPassword } = req.body
+
+  await resetPassword(token, newPassword)
+
+  res.json({
+    success: true,
+    message: 'Your password has been reset successfully. Please log in.',
+  })
+})
+
 module.exports = {
   registerUser,
   login,
   getProfile,
   updateProfile,
   changeUserRole,
+  forgotPassword,
+  resetPasswordController,
 }

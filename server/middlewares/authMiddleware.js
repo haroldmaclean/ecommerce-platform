@@ -1,6 +1,8 @@
 const jwt = require('jsonwebtoken')
+const User = require('../models/User')
+const asyncHandler = require('./asyncHandler')
 
-const authenticate = (req, res, next) => {
+const authenticate = asyncHandler(async (req, res, next) => {
   const authHeader = req.headers.authorization
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -12,18 +14,38 @@ const authenticate = (req, res, next) => {
 
   const token = authHeader.split(' ')[1]
 
+  let decoded
+
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET)
-
-    req.user = decoded
-
-    next()
+    decoded = jwt.verify(token, process.env.JWT_SECRET)
   } catch (error) {
     return res.status(401).json({
       success: false,
       message: 'Invalid or expired token',
     })
   }
-}
+
+  const user = await User.findById(decoded.userId)
+
+  if (!user) {
+    return res.status(401).json({
+      success: false,
+      message: 'Invalid or expired token',
+    })
+  }
+
+  const tokenVersion = decoded.tokenVersion ?? 0
+
+  if (tokenVersion !== user.tokenVersion) {
+    return res.status(401).json({
+      success: false,
+      message: 'Your password has changed. Please log in again.',
+    })
+  }
+
+  req.user = decoded
+
+  next()
+})
 
 module.exports = authenticate

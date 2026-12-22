@@ -24,9 +24,21 @@ const updateProfileSchema = Joi.object({
   email: Joi.string().email().lowercase().trim(),
 }).min(1)
 
+const forgotPasswordSchema = Joi.object({
+  email: Joi.string().email().lowercase().trim().required(),
+})
+
+const resetPasswordSchema = Joi.object({
+  token: Joi.string().hex().length(64).required(),
+
+  newPassword: Joi.string().min(8).required(),
+})
+
 module.exports = {
   registerUserSchema,
   loginUserSchema,
   updateUserRoleSchema,
   updateProfileSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
 }

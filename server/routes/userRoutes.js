@@ -7,6 +7,8 @@ const {
   getProfile,
   updateProfile,
   changeUserRole,
+  forgotPassword,
+  resetPasswordController,
 } = require('../controllers/userController')
 
 // 2. Import Validation Middleware & Schemas
@@ -16,7 +18,14 @@ const {
   loginUserSchema,
   updateUserRoleSchema,
   updateProfileSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
 } = require('../validators/userValidator')
+
+const {
+  forgotPasswordLimiter,
+  resetPasswordLimiter,
+} = require('../middlewares/passwordResetRateLimit')
 
 // 3. Import Auth & Authorization Middlewares
 const authenticate = require('../middlewares/authMiddleware')
@@ -48,6 +57,18 @@ router.post('/register', validate(registerUserSchema), registerUser)
 
 router.post('/login', validate(loginUserSchema), login)
 
-//router.patch('/:id/role', authenticate, authorize('admin'), changeUserRole)
+router.post(
+  '/forgot-password',
+  forgotPasswordLimiter,
+  validate(forgotPasswordSchema),
+  forgotPassword,
+)
+
+router.post(
+  '/reset-password',
+  resetPasswordLimiter,
+  validate(resetPasswordSchema),
+  resetPasswordController,
+)
 
 module.exports = router

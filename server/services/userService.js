@@ -6,6 +6,10 @@ const AppError = require('../utils/AppError')
 
 const User = require('../models/User')
 
+const crypto = require('crypto')
+
+const { sendPasswordResetEmail } = require('./emailService')
+
 const createUser = async (userData) => {
   const existingUser = await User.findOne({
     email: userData.email,
@@ -49,6 +53,7 @@ const loginUser = async (email, password) => {
     {
       userId: user._id,
       role: user.role,
+      tokenVersion: user.tokenVersion,
     },
     process.env.JWT_SECRET,
     {
@@ -138,10 +143,93 @@ const updateUserProfile = async (userId, profileData) => {
   }
 }
 
+const requestPasswordReset = async (email) => {
+  if (!process.env.CLIENT_URL) {
+    throw new Error('CLIENT_URL is not configured')
+  }
+
+  const user = await User.findOne({ email })
+
+  if (!user) {
+    return
+  }
+
+  const resetToken = crypto.randomBytes(32).toString('hex')
+
+  const tokenHash = crypto.createHash('sha256').update(resetToken).digest('hex')
+
+  const resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000)
+
+  const url = new URL('/reset-password', process.env.CLIENT_URL)
+
+  url.searchParams.set('token', resetToken)
+
+  const resetUrl = url.toString()
+
+  await User.findByIdAndUpdate(user._id, {
+    resetPasswordTokenHash: tokenHash,
+    resetPasswordExpires,
+  })
+
+  try {
+    await sendPasswordResetEmail(user.email, resetUrl)
+  } catch (error) {
+    await User.updateOne(
+      {
+        _id: user._id,
+        resetPasswordTokenHash: tokenHash,
+      },
+      {
+        $unset: {
+          resetPasswordTokenHash: 1,
+          resetPasswordExpires: 1,
+        },
+      },
+    )
+
+    console.error('Password reset email delivery failed:', error.message)
+  }
+}
+
+const resetPassword = async (token, newPassword) => {
+  const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10)
+
+  const user = await User.findOneAndUpdate(
+    {
+      resetPasswordTokenHash: tokenHash,
+      resetPasswordExpires: { $gt: new Date() },
+    },
+    {
+      $set: {
+        password: hashedPassword,
+      },
+      $inc: {
+        tokenVersion: 1,
+      },
+      $unset: {
+        resetPasswordTokenHash: 1,
+        resetPasswordExpires: 1,
+      },
+    },
+    {
+      returnDocument: 'after',
+      runValidators: true,
+    },
+  )
+
+  if (!user) {
+    throw new AppError('Invalid or expired password reset link', 400)
+  }
+}
+
 module.exports = {
   createUser,
   loginUser,
   updateUserRole,
   getUserProfile,
   updateUserProfile,
+  requestPasswordReset,
+  resetPassword,
 }
