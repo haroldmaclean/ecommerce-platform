@@ -1724,6 +1724,23 @@ main h1 {
   background: var(--color-primary-hover);
 }
 
+.auth-form__forgot-password {
+  margin-top: calc(-1 * var(--space-2));
+  text-align: right;
+}
+
+.auth-form__forgot-password a,
+.auth-card__footer a {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-form__forgot-password a:hover,
+.auth-card__footer a:hover {
+  text-decoration: underline;
+}
+
 /* ========================================
    App Notifications - Toast Messages
 ======================================== */

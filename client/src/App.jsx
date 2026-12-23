@@ -33,6 +33,8 @@ import AdminProductsPage from './pages/AdminProductsPage'
 import AdminOrdersPage from './pages/AdminOrdersPage'
 import AdminCategoriesPage from './pages/AdminCategoriesPage'
 
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 import RegisterPage from './pages/RegisterPage'
 import LoginPage from './pages/LoginPage'
 import LogoutPage from './pages/LogoutPage'
@@ -195,6 +197,16 @@ function App() {
         <Route
           path='/cart'
           element={<CartPage onRetry={retryCartHydration} />}
+        />
+
+        <Route
+          path='/forgot-password'
+          element={<ForgotPasswordPage showNotification={showNotification} />}
+        />
+
+        <Route
+          path='/reset-password'
+          element={<ResetPasswordPage showNotification={showNotification} />}
         />
 
         <Route path='/register' element={<RegisterPage />} />

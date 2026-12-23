@@ -4,7 +4,7 @@ import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
 
 import { useSelector, useDispatch } from 'react-redux'
 
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { setCart } from '../features/cart/cartSlice'
 import { clearToken, setToken, setUser } from '../features/auth/authSlice'
@@ -149,6 +149,10 @@ function LoginPage({ showNotification }) {
               </button>
             </div>
           </div>
+
+          <p className='auth-form__forgot-password'>
+            <Link to='/forgot-password'>Forgot password?</Link>
+          </p>
 
           <button
             className='auth-form__submit'

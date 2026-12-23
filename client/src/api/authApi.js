@@ -1,4 +1,4 @@
-const API_URL = 'https://ecommerce-platform-api-2ze0.onrender.com/api/users'
+const API_URL = import.meta.env.VITE_API_URL
 
 export async function loginUser(email, password) {
   const response = await fetch(`${API_URL}/login`, {
@@ -29,6 +29,38 @@ export async function registerUser(name, email, password) {
 
   if (!response.ok) {
     throw new Error(data.message || 'Registration failed')
+  }
+
+  return data
+}
+
+export async function requestPasswordReset(email) {
+  const response = await fetch(`${API_URL}/forgot-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Failed to request password reset')
+  }
+
+  return data
+}
+
+export async function resetPassword(token, newPassword) {
+  const response = await fetch(`${API_URL}/reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, newPassword }),
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Failed to reset password')
   }
 
   return data
