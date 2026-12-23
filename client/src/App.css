@@ -1709,6 +1709,10 @@ main h1 {
 }
 
 .auth-form__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   width: 100%;
   padding: var(--space-3);
   border: none;
@@ -1717,11 +1721,29 @@ main h1 {
   color: white;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
 }
 
-.auth-form__submit:hover {
+.auth-form__submit:hover:not(:disabled) {
   background: var(--color-primary-hover);
+}
+
+.auth-form__submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.auth-form__spinner {
+  flex-shrink: 0;
+  animation: auth-spinner-rotate 1s linear infinite;
+}
+
+@keyframes auth-spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .auth-form__forgot-password {

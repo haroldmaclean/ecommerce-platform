@@ -209,7 +209,10 @@ function App() {
           element={<ResetPasswordPage showNotification={showNotification} />}
         />
 
-        <Route path='/register' element={<RegisterPage />} />
+        <Route
+          path='/register'
+          element={<RegisterPage showNotification={showNotification} />}
+        />
 
         <Route
           path='/login'

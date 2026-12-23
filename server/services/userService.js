@@ -16,7 +16,7 @@ const createUser = async (userData) => {
   })
 
   if (existingUser) {
-    throw new Error('User with this email already exists')
+    throw new AppError('An account with this email already exists', 409)
   }
 
   const hashedPassword = await bcrypt.hash(userData.password, 10)
@@ -76,7 +76,7 @@ const updateUserRole = async (userId, role) => {
   const user = await User.findById(userId)
 
   if (!user) {
-    throw new Error('User not found')
+    throw new AppError('User not found', 404)
   }
 
   user.role = role

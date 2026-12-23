@@ -1,23 +1,39 @@
 import { useState } from 'react'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { registerUser } from '../api/authApi'
 
-function RegisterPage() {
+function RegisterPage({ showNotification }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
   const [showPassword, setShowPassword] = useState(false)
 
+  const [isLoading, setIsLoading] = useState(false)
+
   async function handleSubmit(event) {
     event.preventDefault()
 
-    try {
-      const result = await registerUser(name, email, password)
+    if (isLoading) return
 
-      console.log('Registration successful:', result)
+    setIsLoading(true)
+
+    try {
+      await registerUser(name, email, password)
+
+      showNotification(
+        'success',
+        'Your account has been created successfully. Please sign in.',
+      )
     } catch (error) {
-      console.error(error)
+      console.error('Registration failed:', error)
+
+      showNotification(
+        'error',
+        error.message || 'Unable to create your account. Please try again.',
+      )
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -75,8 +91,19 @@ function RegisterPage() {
               </button>
             </div>
           </div>
-          <button className='auth-form__submit' type='submit'>
-            Register
+          <button
+            className='auth-form__submit'
+            type='submit'
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <>
+                <LoaderCircle className='auth-form__spinner' size={18} />
+                Creating account...
+              </>
+            ) : (
+              'Register'
+            )}
           </button>
         </form>
       </section>

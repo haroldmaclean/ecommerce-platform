@@ -181,6 +181,8 @@ The API modules currently use the hosted Render API base URL.
 - LoginPage
 - RegisterPage
 - LogoutPage
+- ForgotPasswordPage
+- ResetPasswordPage
 - ProfilePage
 - OrdersPage
 - OrderDetailsPage
@@ -345,6 +347,39 @@ The backend:
 The frontend restores authentication through the profile endpoint when the application starts.
 
 Authentication state is maintained in Redux.
+
+### Password Reset Workflow
+
+The platform supports password recovery through email-based password reset links.
+
+**Backend**
+
+- Password reset requests use a secure, randomly generated token.
+- Only the SHA-256 hash of the token is stored in MongoDB.
+- Reset tokens expire after 15 minutes.
+- Password reset credentials are cleared after successful use.
+- Passwords are hashed using bcryptjs.
+- `tokenVersion` is incremented after a successful password reset, invalidating previously issued JWTs.
+- Password reset endpoints use rate limiting.
+- Email delivery is handled through Resend.
+
+**Frontend**
+
+- `ForgotPasswordPage.jsx` allows customers to request a reset link.
+- `ResetPasswordPage.jsx` allows customers to submit a new password using the reset token.
+- Authentication pages use the application-wide notification system for user feedback.
+
+### Registration User Experience
+
+The registration page includes:
+
+- Loading feedback using a rotating Lucide `LoaderCircle` icon.
+- Disabled submission while registration is processing.
+- Success notifications after account creation.
+- Error notifications for failed registration attempts.
+- Duplicate-email validation with a meaningful error message.
+
+Registration and login remain separate operations.
 
 ## 8. Shopping Cart Workflow
 
@@ -640,6 +675,11 @@ STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret
 CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+
+# Password reset email configuration
+CLIENT_URL=http://localhost:5173
+RESEND_API_KEY=your_resend_api_key
+EMAIL_FROM=your_verified_sender_email
 ```
 
 These are placeholders, not actual credentials.
@@ -802,6 +842,21 @@ Latest checkout verification:
 - The navbar cart count changes to zero.
 - The confirmation section provides View Order, My Orders and Continue Shopping links.
 - After refreshing the browser, the authenticated cart remains empty.
+
+| Check                                     | Result                                  |
+| ----------------------------------------- | --------------------------------------- |
+| Password reset backend tests              | Previously passed                       |
+| Password reset token hashing              | Verified                                |
+| Password reset token expiry               | Verified                                |
+| Password reset single-use enforcement     | Verified                                |
+| Old JWT invalidation after password reset | Verified                                |
+| Registration loading spinner              | Successfully tested                     |
+| Registration success notification         | Successfully tested                     |
+| Duplicate-email registration feedback     | Successfully tested                     |
+| `updateUserRole` missing-user error       | Updated to use `AppError` with HTTP 404 |
+| Duplicate registration error handling     | Updated to use `AppError` with HTTP 409 |
+
+**Note:** The latest registration and service error-handling changes still require final regression verification and should not be described as fully regression-tested yet.
 
 ## 19. Current Git Checkpoint
 
