@@ -154,6 +154,10 @@ npm start
 npm run seed:admin
 ```
 
+The admin seed script requires `MONGO_URI`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` to be configured in the private `server/.env` file.
+
+See [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) for admin seeding instructions and environment configuration details.
+
 The backend also contains standalone diagnostic and migration scripts under `server/scripts/`.
 
 Review their source and understand their database or payment side effects before running them.

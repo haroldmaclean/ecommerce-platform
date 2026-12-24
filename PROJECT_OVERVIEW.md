@@ -104,10 +104,11 @@ ecommerce-platform/
 │   └── package.json
 │
 ├── .gitignore
+├── PROJECT_OVERVIEW.md
 └── README.md
 ```
 
-The root README.md currently exists but is empty.
+The root `README.md` contains the project introduction, backend commands and links to the detailed technical documentation in this file.
 
 ## 4. Frontend Architecture
 
@@ -686,6 +687,27 @@ These are placeholders, not actual credentials.
 
 There is currently no `.env.example` file in the repository.
 
+### Admin seeding configuration
+
+The admin seed script requires the following environment variables in the private `server/.env` file:
+
+- `MONGO_URI` — MongoDB connection string.
+- `ADMIN_EMAIL` — Email address for the initial administrator.
+- `ADMIN_PASSWORD` — Initial administrator password.
+
+The script validates these variables before connecting to MongoDB.
+
+It hashes the password with bcrypt before creating the administrator.
+
+If an account with the configured email already exists:
+
+- If its role is `admin`, the script leaves the account unchanged.
+- If its role is not `admin`, the script reports an error rather than automatically granting administrator privileges.
+
+The seed script does not reset the password of an existing administrator.
+
+Never commit actual environment values or credentials to Git.
+
 ## 14. CORS Configuration
 
 Backend CORS is configured in `server/app.js`.
@@ -764,6 +786,10 @@ npm run dev
 npm run seed:admin
 ```
 
+The admin seed script requires `MONGO_URI`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` to be configured in the private `server/.env` file.
+
+Do not run the seed command casually against an existing production database. The script leaves an existing administrator unchanged and does not reset its password.
+
 The backend package currently contains a placeholder `npm test` script rather than a configured automated test suite.
 
 ## 16. Testing and Diagnostic Scripts
@@ -824,14 +850,14 @@ Verified on 19 December 2026:
 | Cart persistence after browser refresh | Successful                                            |
 | Checkout confirmation actions          | Successful                                            |
 
-Latest successful frontend build:
+Latest successful frontend build recorded at that checkpoint:
 
 - 2,182 modules transformed.
 - CSS: 41.70 kB.
 - JavaScript: 330.03 kB.
 - Build completed successfully.
 
-Latest checkout verification:
+Latest checkout verification recorded at that checkpoint:
 
 - Order status: `confirmed`.
 - Reservation status: `finalized`.
@@ -842,6 +868,8 @@ Latest checkout verification:
 - The navbar cart count changes to zero.
 - The confirmation section provides View Order, My Orders and Continue Shopping links.
 - After refreshing the browser, the authenticated cart remains empty.
+
+Additional verification:
 
 | Check                                     | Result                                  |
 | ----------------------------------------- | --------------------------------------- |
@@ -855,12 +883,13 @@ Latest checkout verification:
 | Duplicate-email registration feedback     | Successfully tested                     |
 | `updateUserRole` missing-user error       | Updated to use `AppError` with HTTP 404 |
 | Duplicate registration error handling     | Updated to use `AppError` with HTTP 409 |
+| Admin seed script syntax                  | Passed `node --check`                   |
 
 **Note:** The latest registration and service error-handling changes still require final regression verification and should not be described as fully regression-tested yet.
 
 ## 19. Current Git Checkpoint
 
-Latest commit:
+Historical checkout checkpoint (recorded earlier):
 
 ```text
 24618b1 Improve checkout order confirmation flow
@@ -870,25 +899,21 @@ Branch: `main`
 
 Remote: `origin/main`
 
-The latest checkout implementation was successfully pushed to GitHub.
+The checkout implementation was successfully pushed to GitHub at that checkpoint.
 
-The working tree was verified clean after the commit:
+The working-tree state and latest commit should always be verified using Git before updating this section or committing further changes.
 
-```text
-## main...origin/main
-```
+### Current uncommitted documentation and security work
 
-### Current uncommitted documentation work
+The current work includes changes to:
 
-The only outstanding local change is:
+- `PROJECT_OVERVIEW.md`
+- `README.md`
+- `server/seed/seedAdmin.js`
 
-```text
- M PROJECT_OVERVIEW.md
-```
+The documentation update records the admin seed configuration and the security improvements.
 
-This documentation update records the latest checkout implementation, verification results and Git checkpoint.
-
-The documentation changes have not yet been committed or pushed.
+The changes must be reviewed before staging or committing.
 
 **Important:** Preserve these documentation changes. Review the diff and verify the document before staging or committing.
 
@@ -920,7 +945,6 @@ These are observations from source inspection, not confirmed production failures
 - Review missing-category handling in category update/delete services.
 - Review payment creation failure scenarios and Stripe PaymentIntent idempotency.
 - Review payment webhook handling for non-success events.
-- Review admin seed credentials and move defaults to secure environment configuration.
 - Review image MIME validation beyond the supplied content type.
 - Consider adding `.env.example` files with safe placeholders.
 - Consider configuring a proper backend automated test suite.
@@ -932,4 +956,4 @@ These items should be investigated individually before changing implementation.
 
 **End of Project Overview**
 
-This document describes the inspected project state as of 14 December 2026. Update it when architecture, routes, business rules, deployment configuration or development checkpoints change.
+This document describes the inspected project state. Update it when architecture, routes, business rules, deployment configuration or development checkpoints change.
